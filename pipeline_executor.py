@@ -97,6 +97,10 @@ def _build_domain_pddl_content(domain_name: str, types_str: str, predicates_str:
         if ":equality" not in requirements:
             requirements.append(":equality")
 
+    if "(exists " in full_actions_text or "(exist" in full_actions_text:
+        if ":existential-preconditions" not in requirements:
+            requirements.append(":existential-preconditions")
+
     reqs_formatted = " ".join(requirements)
 
     return f"""(define (domain {domain_name})
