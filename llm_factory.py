@@ -5,6 +5,7 @@ from config import (
     PROVIDERS_NAME,
     GEMINI_MODELS,
     OPENROUTER_MODELS,
+    COHERE_MODELS,
     LOCAL_MODELS,
     UNIFIED_LLM_PROVIDERS,
     NVIDIA_MODELS,
@@ -14,6 +15,7 @@ from config import (
 # Importo le classi wrapper per utilizzare gli llm in cloud che normalmente non sono compatibili con l2p
 from WrapperClass.openrouter_wrapper import OpenRouterLLMWrapper
 from WrapperClass.nvidia_wrapper import NvidiaNimLLMWrapper
+from WrapperClass.cohere_wrapper import CohereLLMWrapper
 from l2p import UnifiedLLM
 
 def initialize_llm():
@@ -34,6 +36,8 @@ def initialize_llm():
         model_choices = GEMINI_MODELS
     elif provider_choice == "OpenRouter":
         model_choices = OPENROUTER_MODELS
+    elif provider_choice == "Cohere":
+        model_choices = COHERE_MODELS
     elif provider_choice == "Locale (Ollama)":
         model_choices = LOCAL_MODELS
     elif provider_choice == "Nvidia NIM":
@@ -62,6 +66,9 @@ def initialize_llm():
         # Wrapper personalizzato per NVIDIA NIM
         llm = NvidiaNimLLMWrapper(model_name=response)
         provider = "Nvidia"
+    elif response in COHERE_MODELS:
+        llm = CohereLLMWrapper(model_name=response)
+        provider = "Cohere"
     elif response in UNIFIED_LLM_PROVIDERS:
         # Modelli nativi l2p (Gemini ed Ollama)
         llm = UnifiedLLM(
