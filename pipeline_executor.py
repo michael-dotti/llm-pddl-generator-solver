@@ -101,6 +101,11 @@ def _build_domain_pddl_content(domain_name: str, types_str: str, predicates_str:
         if ":existential-preconditions" not in requirements:
             requirements.append(":existential-preconditions")
 
+    # se l'LLM ha usato effetti condizionali, aggiungo :conditional-effects
+    if "(when " in full_actions_text or "(when(" in full_actions_text:
+        if ":conditional-effects" not in requirements:
+            requirements.append(":conditional-effects")
+    
     reqs_formatted = " ".join(requirements)
 
     return f"""(define (domain {domain_name})

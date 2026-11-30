@@ -31,7 +31,6 @@ MISTRAL_LARGE_4_NVIDIA = "mistralai/mistral-large-4-1t-a52b"
 NEMOTRON_ULTRA_NIM="nvidia/nemotron-3-ultra-550b-a55b"
 NVIDIA_MODELS = [MISTRAL_LARGE_4_NVIDIA, NEMOTRON_ULTRA_NIM]
 
-
 # Cohere
 COMMAND_A             = "command-a-03-2025"
 COMMAND_A_PLUS        = "command-a-plus-05-2026"
