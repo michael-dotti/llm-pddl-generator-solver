@@ -1,3 +1,5 @@
+import re
+
 from l2p import DomainBuilder, DomainValidator # fondamentali per generare un file domain.pddl e rilevare evenuali errori
 from l2p import ProblemBuilder, ProblemValidator
 from l2p.feedback_builder import FeedbackBuilder # per correggere eventuali errori nel dominio
@@ -89,23 +91,34 @@ def _build_domain_pddl_content(domain_name: str, types_str: str, predicates_str:
     # Requisiti di base sempre presenti
     requirements = [":typing", ":strips", ":negative-preconditions"]
     
-    # Cerco nelle azioni dei costrutti che possano richiedere requisiti aggiuntivi 
+    # Cerco nelle azioni dei costrutti che possano richiedere requisiti aggiuntivi
     full_actions_text = actions_str.lower()
-    
-    # se l'LLM ha usato l'uguaglianza, aggiungiamo :equality
-    if "=" in full_actions_text or "(=" in full_actions_text:
+
+    # Uguaglianza: (= ...)
+    if re.search(r"\(\s*=", full_actions_text):
         if ":equality" not in requirements:
             requirements.append(":equality")
 
-    if "(exists " in full_actions_text or "(exist" in full_actions_text:
+    # Quantificatori esistenziali: (exists ...)
+    if re.search(r"\(\s*exists?[\s(]", full_actions_text):
         if ":existential-preconditions" not in requirements:
             requirements.append(":existential-preconditions")
 
-    # se l'LLM ha usato effetti condizionali, aggiungo :conditional-effects
-    if "(when " in full_actions_text or "(when(" in full_actions_text:
+    # Quantificatori universali: (forall ...)
+    if re.search(r"\(\s*forall\b", full_actions_text):
+        if ":universal-preconditions" not in requirements:
+            requirements.append(":universal-preconditions")
+
+    # Effetti condizionali: (when <condizione> <effetto>)
+    if re.search(r"\(\s*when\b", full_actions_text):
         if ":conditional-effects" not in requirements:
             requirements.append(":conditional-effects")
-    
+
+    # Precondizioni disgiuntive: (or ...)
+    if re.search(r"\(\s*or\b", full_actions_text):
+        if ":disjunctive-preconditions" not in requirements:
+            requirements.append(":disjunctive-preconditions")
+
     reqs_formatted = " ".join(requirements)
 
     return f"""(define (domain {domain_name})

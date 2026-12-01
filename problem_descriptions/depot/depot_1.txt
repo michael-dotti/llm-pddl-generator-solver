@@ -1,0 +1,15 @@
+Il problema si svolge in un deposito (depot0) e in due distributori (distributor0 e distributor1).
+
+Ci sono due camion (truck0 e truck1), tre gru (hoist0, hoist1 e hoist2), tre pallet (pallet0, pallet1 e pallet2) e due casse (crate0 e crate1).
+
+Stato iniziale:
+
+    In depot0 si trovano pallet0, la gru hoist0 e il camion truck1. Su pallet0 è appoggiata crate1, che ha la parte superiore libera.
+
+    In distributor0 si trovano pallet1 e la gru hoist1. Su pallet1 è appoggiata crate0, che ha la parte superiore libera.
+
+    In distributor1 si trovano pallet2, la gru hoist2 e il camion truck0. Il pallet2 ha la superficie libera.
+
+    Nessuna gru tiene una cassa in mano e nessuna cassa è a bordo di un camion.
+
+Obiettivo: portare crate0 a essere appoggiata su pallet2 e crate1 a essere appoggiata su pallet1.
