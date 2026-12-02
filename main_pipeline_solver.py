@@ -162,6 +162,8 @@ problems_dir = Path("problems")
 domain_descriptions_dir = Path("domain_descriptions")
 problem_descriptions_dir = Path("problem_descriptions")
 
+llm = None
+
 # ==========================================
 # 1. SELEZIONE DEL DOMAIN.PDDL e PROBLEM.PDDL 
 # ==========================================

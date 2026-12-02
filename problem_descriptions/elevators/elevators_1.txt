@@ -1,0 +1,15 @@
+L'edificio ha nove piani (n0, n1, n2, n3, n4, n5, n6, n7, n8), consecutivi nell'ordine da n0 a n8 (quindi ogni coppia di piani consecutivi come n0 e n1, n1 e n2, fino a n7 e n8 è adiacente).
+
+Sono presenti tre passeggeri (p0, p1, p2), un ascensore veloce (fast0) e due ascensori lenti (slow0-0, slow1-0). Nessun ascensore è pieno all'inizio e nessun passeggero è già a bordo di un ascensore.
+
+Copertura dei piani e posizioni iniziali:
+
+    fast0 serve i piani n0, n2, n4, n6 e n8, e si trova inizialmente al piano n0.
+
+    slow0-0 serve i piani n0, n1, n2, n3 e n4, e si trova inizialmente al piano n2.
+
+    slow1-0 serve i piani n4, n5, n6, n7 e n8, e si trova inizialmente al piano n4.
+
+    Il passeggero p0 si trova inizialmente al piano n8, p1 al piano n3 e p2 al piano n2.
+
+Obiettivo: p0 deve raggiungere il piano n4, p1 il piano n6 e p2 il piano n1.
