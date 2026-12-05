@@ -1,0 +1,15 @@
+Ci sono 2 trattori (trattore1, trattore2), 2 contadini (contadino1, contadino2), 3 campi (campo1, campo2, campo3), 1 aratro (aratro1) e 1 seminatore (seminatore1).
+trattore1 è adatto sia all'aratura che alla semina, mentre trattore2 è adatto solo alla semina. All'inizio entrambi i trattori non hanno nessun attrezzo agganciato e nessun contadino a bordo.
+
+Abbiamo le seguenti coppie di campi adiacenti tra di loro:
+    campo1 e campo2;
+    campo2 e campo3.
+
+Posizioni iniziali:
+    trattore1 e contadino1 si trovano all'inizio su campo1;
+    trattore2 e contadino2 si trovano all'inizio su campo2;
+    aratro1 e seminatore1 si trovano all'inizio sul campo campo1 (non agganciati ad alcun trattore).
+
+Stato iniziale dei campi: campo1 è già stato arato, ma non ancora seminato né innaffiato; campo2 e campo3 non sono ancora stati arati, seminati o innaffiati.
+
+Obiettivo: fare in modo che campo1 sia seminato e innaffiato, campo2 sia arato e seminato, e campo3 sia arato, seminato e innaffiato. Inoltre contadino1 deve trovarsi su campo3 e trattore1 deve trovarsi su campo2 senza avere più aratro1 agganciato.

@@ -14,11 +14,19 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
     Se il dominio è 'farm', usa i prompt custom dettagliati.
     Altrimenti, carica i template di default di l2p.
     """
-    # Assicuriamoci che la cartella custom_template esista
-    Path("custom_template").mkdir(parents=True, exist_ok=True)
+    
+    # Verifico se il dominio attuale corrispone a "farm"
+    is_farm = (
+            (selected_folder or "").lower() == "farm"
+            or (current_domain_file_name or "").lower().startswith("farm")
+        )
 
     # 1. CASO DOMINIO FARM (Prompt Custom)
-    if selected_folder.lower() == "farm" or current_domain_file_name.startswith("farm"):
+    if is_farm:
+
+        # Mi assicuro che la cartella custom_template esista
+        Path("custom_template/domain").mkdir(parents=True, exist_ok=True)
+
         print(f"\n[INFO] Caricamento prompt personalizzati per il dominio '{selected_folder}'...")
 
         # ------------------
@@ -53,8 +61,8 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .set_task("Please process the domain description provided."))
 
         # carico il template personalizzato per i tipi
-        prompt_types.save_prompt(filename="custom_template/custom_types_prompt.md")
-        custom_prompt_prompt = load_custom_template(filepath="custom_template/custom_types_prompt.md")
+        prompt_types.save_prompt(filename="custom_template/domain/custom_types_prompt.md")
+        custom_prompt_prompt = load_custom_template(filepath="custom_template/domain/custom_types_prompt.md")
 
 
         # ------------------
@@ -105,8 +113,8 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .set_task("Extract the necessary predicates for the domain.")
         )
 
-        prompt_predicates.save_prompt(filename="custom_template/custom_predicates_prompt.md")
-        custom_predicates_prompt = load_custom_template(filepath="custom_template/custom_predicates_prompt.md")
+        prompt_predicates.save_prompt(filename="custom_template/domain/custom_predicates_prompt.md")
+        custom_predicates_prompt = load_custom_template(filepath="custom_template/domain/custom_predicates_prompt.md")
 
         # ------------------
         # AZIONI
@@ -152,8 +160,8 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .set_task("Extract the necessary actions for the domain in JSON format. Ensure the JSON array is fully complete and closed with </actions>.")
         )
 
-        prompt_actions.save_prompt(filename="custom_template/custom_actions_prompt.md")
-        custom_actions_prompt = load_custom_template(filepath="custom_template/custom_actions_prompt.md")
+        prompt_actions.save_prompt(filename="custom_template/domain/custom_actions_prompt.md")
+        custom_actions_prompt = load_custom_template(filepath="custom_template/domain/custom_actions_prompt.md")
 
         # Costruzione del prompt per la REVISIONE (FeedbackBuilder)
         prompt_revise = (
@@ -185,8 +193,8 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .set_task("Revise the following PDDL component(s) based on the diagnostic feedback and errors provided below.\n{context}")
         )
 
-        prompt_revise.save_prompt(filename="custom_template/custom_revise_prompt.md")
-        custom_revise_prompt = load_custom_template(filepath="custom_template/custom_revise_prompt.md")
+        prompt_revise.save_prompt(filename="custom_template/domain/custom_revise_prompt.md")
+        custom_revise_prompt = load_custom_template(filepath="custom_template/domain/custom_revise_prompt.md")
 
         return custom_prompt_prompt, custom_predicates_prompt, custom_actions_prompt, custom_revise_prompt
     #
@@ -204,20 +212,54 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
 
 def get_problem_prompts(selected_folder: str, current_problem_file_name: str):
     """
-        In base alla cartella e al file selezionato, restituisce i 4 template necessari per generare problem.pddl:
-        1. objects
-        2. initial_states
-        3. goal_states
-        4. revise
-        
-        Per ora, utilizziamo sempre i prompt di default
+    In base alla cartella e al file selezionato, restituisce i 4 template necessari per generare problem.pddl:
+    1. objects
+    2. initial_states
+    3. goal_states
+    4. revise
     """
-
-    print(f"\n[INFO] Caricamento template di default di l2p per il problema '{selected_folder}'...")
-
     default_objects = load_default_template("problem", "prompt_objects.md")
     default_initial_states = load_default_template("problem", "prompt_initial_states.md")
     default_goal_state = load_default_template("problem", "prompt_goal_states.md")
     default_revise = load_default_template("feedback", "prompt_revise.md")
-    
+
+    is_farm = (
+        (selected_folder or "").lower() == "farm"
+        or (current_problem_file_name or "").lower().startswith("farm")
+    )
+
+    if is_farm:
+        print(f"\n[INFO] Caricamento prompt personalizzati per il problema '{selected_folder}'...")
+        Path("custom_template/problem").mkdir(parents=True, exist_ok=True)
+
+        symmetry_rule = (
+            "\n\nCRITICAL SYMMETRIC ADJACENCY RULE: In PDDL, predicates like `(adiacente ?c1 ?c2)` are directional. "
+            "Whenever the problem description states that two fields are adjacent or connected (e.g., 'campo1 e campo2 sono adiacenti'), "
+            "you MUST ALWAYS generate BOTH directions in the initial state: `(adiacente campo1 campo2)` AND `(adiacente campo2 campo1)`."
+        )
+
+        goal_rule = (
+            "\n\nCRITICAL GOAL STRUCTURE RULE: Express goal conditions as clean, flat PDDL predicates whenever possible. "
+            "For a detached tool on a field (e.g., an unattached plow at the tractor's field), prefer positive state predicates such as `(attrezzo-su-campo ...)` rather than complex or nested negation structures. "
+            "Avoid nested logical wrappers or non-standard negation objects so that every goal condition formats cleanly into valid PDDL."
+        )
+
+        # Estendiamo i prompt di default aggiungendo la regola di simmetria
+        custom_initial_states = default_initial_states + symmetry_rule
+        custom_goal_state = default_goal_state + goal_rule
+        custom_revise = default_revise + symmetry_rule
+
+        Path("custom_template/problem/custom_problem_initial_states.md").write_text(
+            custom_initial_states, encoding="utf-8"
+        )
+        Path("custom_template/problem/custom_problem_goal_states.md").write_text(
+            custom_goal_state, encoding="utf-8"
+        )
+        Path("custom_template/problem/custom_problem_revise.md").write_text(
+            custom_revise, encoding="utf-8"
+        )
+
+        return default_objects, custom_initial_states, custom_goal_state, custom_revise
+
+    print(f"\n[INFO] Caricamento template di default di l2p per il problema '{selected_folder}'...")
     return default_objects, default_initial_states, default_goal_state, default_revise 
