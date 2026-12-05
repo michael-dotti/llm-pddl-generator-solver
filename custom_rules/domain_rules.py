@@ -11,9 +11,9 @@ def check_max_action_parameters(action) -> list[str]:
     # Recupero parametri (restituisce lista vuota se manca o è None)
     params = getattr(action, "params", []) or []
     
-    if len(params) > 3:
+    if len(params) > 4:
         errors.append(
             f"[CUSTOM ERROR] L'azione '{getattr(action, 'name', 'unknown')}' ha {len(params)} parametri. "
-            f"Il limite massimo consentito è 3. Riprogetta l'azione o usa controlli di stato intermedi."
+            f"Il limite massimo consentito è 4. Riprogetta l'azione o usa controlli di stato intermedi."
         )
     return errors

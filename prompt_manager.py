@@ -68,6 +68,8 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .add_rule("CRITICAL: Do NOT create inner XML tags like <predicate>...</predicate>.")
             .add_rule("CRITICAL: The content inside <predicates> MUST be ONLY a raw JSON array [ ... ]. Do not use markdown syntax block like ```json.")
             .add_rule("CRITICAL LANGUAGE RULE: All predicate names, descriptions, and type references MUST be strictly in ITALIAN.")
+            .add_rule("CRITICAL SPATIAL & TOOL PREDICATES: Model field adjacency (e.g., `adiacente` between two `campo` parameters), positions on a field for farmers, tractors, and unattached tools (so each tool has a known field position when on the ground), boarding (`a-bordo`), tool attachment (`agganciato`), occupancy/capacity flags if needed (at most one farmer and one tool per tractor), and field states (`arato`, `seminato`, `innaffiato`).")
+            .add_rule("Do NOT create a predicate for farmers walking between fields, because farmers cannot walk from one field to another.")
         )
 
         # 2. Regola opzionale/condizionale: compatibilità con il file di problema 
@@ -117,6 +119,11 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
             .add_rule("CRITICAL: The content inside <actions> MUST be ONLY a raw JSON array [ ... ] containing action objects, NOT raw PDDL code.")
             .add_rule("CRITICAL LANGUAGE RULE: All action names, parameters, descriptions, and type constraints MUST be in ITALIAN.")
             .add_rule("CRITICAL NAMING RULE: Action names must be clean, grammatically correct Italian verbs/phrases. Do NOT create distorted words.")
+            .add_rule("CRITICAL PARAMETER & MINIMALITY RULE: Actions MUST have a MAXIMUM of 4 parameters (never 5 or more). Keep the total number of actions as minimal and clean as possible—avoid redundant or split actions when a single action handles the case cleanly.")
+            .add_rule("CRITICAL ADJACENCY & NO WALKING RULE: A tractor can move between two fields ONLY if they are adjacent (`adiacente`). Do NOT create any action that allows a farmer to walk or move between fields on foot; a farmer can only board/alight a tractor and move implicitly when the tractor moves.")
+            .add_rule("CRITICAL DRIVING RULE (sposta-trattore): A tractor CANNOT move on its own; a farmer MUST be `a-bordo` of the tractor to move it between adjacent fields. Only update the tractor's field position; the farmer (`a-bordo`) and any attached tool (`agganciato`) remain attached/aboard and move implicitly with the tractor (do NOT add an independent farmer position effect at the destination).")
+            .add_rule("CRITICAL ATTACH / DETACH RULE: To attach or detach a tool (aratro or seminatore), the farmer MUST NOT be `a-bordo` of the tractor, and MUST be at the same field as the tractor (and the tool, when attaching). Attaching removes the tool's ground field position and marks it `agganciato` to the tractor; detaching restores the tool's position at the tractor's current field and removes `agganciato`.")
+            .add_rule("CRITICAL FIELD WORK & SEQUENCE RULE: Enforce `arato` -> `seminato` -> `innaffiato`. Plowing (`arare-campo`) and sowing (`seminare-campo`) require the tractor at the field, a farmer `a-bordo` of that tractor, and the matching tool `agganciato` to it (plus `arato` before `seminato`). Watering (`innaffiare-campo`) requires the farmer at the field and `seminato` already true.")
             )
 
         # 2. Regola opzionale/condizionale: compatibilità con il file di problema
@@ -125,9 +132,7 @@ def get_domain_prompts(selected_folder: str, current_domain_file_name: str):
 
         # 3. Specifiche di output, vincoli semantici strutturali e task finale 
         prompt_actions = ( prompt_actions
-            .add_rule("CRITICAL RULE FOR DRIVING (guida-trattore): When a farmer is `a-bordo` of a tractor and drives it, ONLY the tractor changes its position. Do NOT add an independent `at` effect for the farmer at the destination, because they move implicitly while `a-bordo`.")
             .add_rule("CRITICAL VARIABLE MATCHING RULE: Every single variable name (e.g., ?c, ?t) used inside `preconditions` and `effects` MUST be strictly declared in the action's `params` list. Do NOT introduce new variables (like ?c2, ?f1, etc.) inside conditions if they are not defined in `params`.")
-            .add_rule("CRITICAL EFFICIENCY RULE: Actions MUST have a MAXIMUM of 3 parameters. Avoid actions with 4 or more parameters. If an operation involves multiple elements, break it down or design stateless intermediate checks instead of cramming everything into a single action parameters list.")
             .add_rule("""EXACT JSON STRUCTURE REQUIRED PER ACTION:
             {
                 "name": "action-name",
