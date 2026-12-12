@@ -52,4 +52,4 @@ Please process the following problem:
 
 {context}
 
-CRITICAL GOAL STRUCTURE RULE: Express goal conditions as clean, flat PDDL predicates whenever possible. For a detached tool on a field (e.g., an unattached plow at the tractor's field), prefer positive state predicates such as `(attrezzo-su-campo ...)` rather than complex or nested negation structures. Avoid nested logical wrappers or non-standard negation objects so that every goal condition formats cleanly into valid PDDL.
+CRITICAL GOAL STRUCTURE RULE: Express ALL goal conditions as simple, flat, positive PDDL predicates whenever possible. Do NOT use `not` or nested logical expressions in the goal unless strictly unavoidable. For a detached tool on a field, always use `(attrezzo-su-campo <tool> <field>)`. Keep every goal item flat so it formats cleanly into valid PDDL without missing keys.
