@@ -134,3 +134,100 @@ python main_domain_generator.py
 
 Per l'esecuzione in un cluster i comandi possono cambiare in base alle istruzioni definite dal proprietario del cluster.
 
+
+---
+
+## ❓ Risoluzione rapida / FAQ
+
+### Come usare Fast Downward su Windows tramite WSL?
+
+La procedura presuppone che tu utilizzi **Visual Studio Code**.
+
+#### 1. Predisposizione del codice (`l2p` + `FAST_DOWNWARD_PATH`)
+
+Verifica che `main_pipeline_solver.py` legga `FAST_DOWNWARD_PATH` dal file `.env`, controlli che il percorso esista e istanzi `FastDownward(executable_path=fd_executable, cleanup_temp_files=True)`:
+
+```python
+import os
+from pathlib import Path
+from l2p.planner_builder import FastDownward, PlanningResult
+
+fd_executable = os.getenv("FAST_DOWNWARD_PATH")
+if not fd_executable or not Path(fd_executable).exists():
+    termina_programma("Percorso di Fast Downward non configurato o non valido (controlla FAST_DOWNWARD_PATH).")
+
+planner = FastDownward(executable_path=fd_executable, cleanup_temp_files=True)
+
+try:
+    result: PlanningResult = planner.run_planner(
+        domain_path=str(domain_path),
+        problem_path=str(problem_path),
+        timeout=60,
+    )
+except Exception as e:
+    termina_programma(f"Errore durante l'esecuzione di Fast Downward: {e}")
+```
+
+#### 2. Installare WSL e una distro Linux (es. Ubuntu)
+Installa WSL su Windows e una distribuzione Linux (ad esempio Ubuntu), così da disporre di un ambiente Linux integrato.
+Istruzioni ufficiali nella [Documentazione ufficiale WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+
+#### 3. Installare l'estensione WSL in Visual Studio Code
+Installa l'estensione ufficiale WSL in VS Code per aprire e modificare i file direttamente dentro l'ambiente Linux.
+Consulta la [Pagina ufficiale dell'estensione WSL per VS Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) oppure i [Repository ufficiale dell'estensione](https://github.com/Microsoft/vscode-remote-release).
+
+#### 4. Creare un Classic Token su GitHub
+Genera un Personal Access Token (classic) su GitHub per autenticare `git push` e `git pull` dal terminale WSL.
+
+#### 5. Compilare Fast Downward dentro WSL
+Apri il Prompt dei comandi (o il terminale) e avvia WSL:
+
+```bash
+wsl
+cd ~
+sudo apt update
+sudo apt install -y cmake g++ git make python3
+git clone https://github.com/aibasel/downward.git fast-downward
+cd fast-downward
+./build.py
+./fast-downward.py --help
+realpath fast-downward.py
+```
+Se la compilazione va a buon fine, verrà creata la cartella `builds/` dentro `~/fast-downward`.
+Copia l'output di `realpath fast-downward.py`: è il valore da inserire in `FAST_DOWNWARD_PATH`.
+
+#### 6. Clonare il repository e configurare l'ambiente in WSL
+
+```bash
+cd ~
+mkdir -p progetto
+cd progetto
+git clone <URL_GITHUB_PROGETTO>
+cd <CARTELLA_PROGETTO>
+
+mv .env.example .env
+vi .env
+```
+> **Consiglio per incollare il `.env` in vim**: prima di incollare esegui `:set paste`, premi i per entrare in modalità inserimento, incolla il contenuto, poi esegui `:set nopaste` e salva con `:wq`.
+
+Crea e configura l'ambiente virtuale Python e le credenziali Git:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+git config --global user.name "Tuo Nome"
+git config --global user.email "tua@email.com"
+git config --global credential.helper store
+git push --dry-run
+```
+Al primo `git push --dry-run` ti verranno chiesti username GitHub e Classic Token, che resteranno salvati tramite credential.helper store.
+
+
+#### 7. Aprire il progetto in VS Code tramite WSL ed eseguire
+Dalla cartella del progetto dentro WSL:
+```bash
+code .
+```
+Verifica che in basso a sinistra in VS Code compaia l'indicatore WSL, seleziona l'interprete `.venv` di WSL e avvia `main_pipeline_solver.py` (o gli altri script).
