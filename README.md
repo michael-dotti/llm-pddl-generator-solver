@@ -1,18 +1,18 @@
 # LLM-Driven PDDL Domain Generator
 
-Questo progetto è una pipeline automatizzata sviluppata con la libreria **`l2p`** per generare file PDDL (a partire da descrizioni in linguaggio naturale) tramite Large Language Models, integrando un robusto ciclo di validazione semantica e self-correction.
+Questo progetto è una pipeline automatizzata sviluppata con la libreria **`l2p`** per generare file PDDL (a partire da descrizioni in linguaggio naturale) tramite Large Language Models, integrando un ciclo di validazione semantica e self-correction.
 
 Il repository è strutturato come un framework modulare, progettato per gestire descrizioni di domini esterne, personalizzare i prompt e salvare gli output in modo ordinato.
 
 ## 🗺️ Roadmap & Architettura Futura
 
-Attualmente il progetto si concentra sulla generazione robusta e validata dei domini (`main.py` funge da base per il primo modulo). L'evoluzione pianificata del framework prevede la trasformazione in una suite completa multi-script, strutturata come segue:
+Il progetto copre già la generazione di domini, problemi e la risoluzione tramite planner; l'evoluzione pianificata prevede l'aggiunta della generazione inversa del testo a partire dal dominio e ulteriori rifiniture:
 
 ```text
-├── main_domain_generator.py           # SCRIPT 1: Genera solo il file domain.pddl (Stato Attuale)
-├── main_problem_generator.py          # SCRIPT 2: Genera solo il file problem.pddl (dato un dominio di riferimento)
-├── main_text_domain_generator.py      # SCRIPT 3: Genera, partendo da un file domain.pddl un testo scritto il linguaggio naturale che descrive il dominio del problema.
-└── main_pipeline_solver.py            # SCRIPT 4: Pipeline completa (Generazione PDDL + Risoluzione)
+├── main_domain_generator.py           # SCRIPT 1: Genera solo il file domain.pddl (Disponibile)
+├── main_problem_generator.py          # SCRIPT 2: Genera solo il file problem.pddl dato un dominio (Disponibile)
+├── main_pipeline_solver.py            # SCRIPT 3: Pipeline completa generazione PDDL + risoluzione (Disponibile)
+└── main_text_domain_generator.py      # SCRIPT 4: Genera, da un file domain.pddl, una descrizione in linguaggio naturale (Pianificato)
 ```
 
 ---
@@ -33,6 +33,7 @@ Il repository è organizzato nelle seguenti cartelle principali:
 Moduli di supporto e configurazione (nella root):
 - **`config.py`**, **`my_llm.yaml`**, **`llm_factory.py`**, **`pipeline_executor.py`**, **`prompt_manager.py`**, **`requirements.txt`**.
 
+Entry point principali:
 - **`main_domain_generator.py`**: script interattivo per generazione, validazione ed eventuale self-correction del dominio PDDL.
 - **`main_problem_generator.py`**: script interattivo per generazione, validazione ed eventuale self-correction del problema PDDL.
 - **`main_pipeline_solver.py`**: unisce generazione/selezione di dominio e problema in un unico flusso con risoluzione tramite Fast Downward (senza rigenerare i file se scegli di riusare quelli già presenti).
@@ -41,17 +42,17 @@ Moduli di supporto e configurazione (nella root):
 
 ## 🚀 Modalità di Esecuzione e Modelli LLM
 
-Il progetto offre due script di avvio distinti, pensati per ambienti di esecuzione differenti. L'elenco esatto dei modelli supportati è in continua evoluzione.
+Il progetto offre due modalità di esecuzione distinte, pensati per ambienti di esecuzione differenti. L'elenco esatto dei modelli supportati è in continua evoluzione.
 
 ### 1. Esecuzione Locale (`main_domain_generator.py`, `main_problem_generator.py`, `main_pipeline_solver.py`)
 Script pensati per l'uso da PC tramite menu interattivo nel terminale per la scelta del provider e del modello. I modelli disponibili si dividono in due categorie:
 
 1. **LLM in locale (Ollama):** esecuzione locale tramite wrapper nativo `UnifiedLLM` di `l2p` (es. `qwen2.5-coder:7b`, `codellama:latest`, `codegemma:latest`, `mistral-openorca:7b`, `cogito:8b`).
 2. **LLM in cloud:** accesso tramite API key senza gravare sulle risorse del PC. Nota: i piani gratuiti prevedono limiti d'uso (ad esempio tetti giornalieri di richieste o rate limit). Provider attualmente supportati:
-   - **Google AI Studio:** modelli nativi Google gestiti tramite `UnifiedLLM` (es. `gemini-3-flash-preview`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`).
-   - **OpenRouter:** aggregatore multi-autore tramite `OpenRouterLLMWrapper`, usato in particolare per modelli free/open come la famiglia Nemotron (`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3.5-super-vl:free`).
-   - **Nvidia NIM:** endpoint ufficiale Nvidia tramite `NvidiaNimLLMWrapper` (es. `mistralai/mistral-large-4-1t-a52b`, `nvidia/nemotron-3-ultra-550b-a55b`; in base ai test effettuati ha mostrato una latenza superiore rispetto a OpenRouter per motivi ancora da approfondire).
-   - **Cohere:** modelli della famiglia Command tramite `CohereLLMWrapper` (es. `command-a-03-2025`, `command-a-plus-05-2026`, `command-a-reasoning-08-2025`, `command-r7b-12-2024`).
+     - **Google AI Studio:** modelli nativi Google gestiti tramite `UnifiedLLM` (es. `gemini-3-flash-preview`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`).
+     - **OpenRouter:** aggregatore multi-autore tramite `OpenRouterLLMWrapper`, usato in particolare per modelli free/open come la famiglia Nemotron (`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3.5-super-vl:free`).
+     - **Nvidia NIM:** endpoint ufficiale Nvidia tramite `NvidiaNimLLMWrapper` (es. `mistralai/mistral-large-4-1t-a52b`, `nvidia/nemotron-3-ultra-550b-a55b`; in base ai test effettuati ha mostrato una latenza superiore rispetto a OpenRouter per motivi ancora da approfondire).
+     - **Cohere:** modelli della famiglia Command tramite `CohereLLMWrapper` (es. `command-a-03-2025`, `command-a-plus-05-2026`, `command-a-reasoning-08-2025`, `command-r7b-12-2024`).
 
 
 ### 2. Esecuzione Batch per Server/Cluster (`server_domain_generator.py`)
@@ -85,7 +86,7 @@ ollama run qwen2.5-coder:7b
 ```
 
 ### 2. Installazione delle Dipendenze
-Clona la repository e installa i pacchetti necessari tramite il file requirements.txt:
+Clona la repository e installa i pacchetti necessari tramite il file `requirements.txt`:
 ```bash
 git clone https://github.com/tuo-utente/robotic-farm-domain-generator.git
 cd robotic-farm-domain-generator
@@ -104,13 +105,13 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configurazione del File .env
-Copia il file di esempio .env.example per creare il tuo file di configurazione d'ambiente .env:
+### 3. Configurazione del File `.env`
+Copia il file di esempio `.env.example` per creare il tuo file di configurazione d'ambiente `.env`:
 ```bash
 cp .env.example .env
 ```
 
-Apri il file .env e configura le chiavi dei provider che intendi usare e il percorso dell'eseguibile di Fast Downward:
+Apri il file `.env` e configura le chiavi dei provider che intendi usare e il percorso dell'eseguibile di Fast Downward:
 ```env
 # Google AI Studio (Gemini)
 LLM_GEMINI_KEY="la_tua_chiave_api_qui"
@@ -125,11 +126,17 @@ FAST_DOWNWARD_PATH="/percorso/a/fast-downward/fast-downward.py"
 ```
 
 ## 💻 Guida all'Uso
-Per prima cosa, Assicurati che la descrizione del tuo dominio sia salvata come file .txt all'interno della cartella domain_descriptions/ (e che il nome sia correttamente puntato in main_domain_generator.py)
+Per prima cosa, assicurati che le descrizioni del dominio e del problema siano salvate come file `.txt` nelle rispettive cartelle `domain_descriptions/` e `problem_descriptions/` (i menu interattivi rilevano i file disponibili).
+
 ### Esecuzione Locale
-Assicurati che l'ambiente virtuale sia attivo ed esegui:
+
+Assicurati che l'ambiente virtuale sia attivo ed esegui lo script corrispondente all'operazione che ti serve:
+
 ```bash
 python main_domain_generator.py
+# oppure:
+python main_problem_generator.py
+python main_pipeline_solver.py
 ```
 
 Per l'esecuzione in un cluster i comandi possono cambiare in base alle istruzioni definite dal proprietario del cluster.
@@ -174,7 +181,7 @@ Istruzioni ufficiali nella [Documentazione ufficiale WSL](https://learn.microsof
 
 #### 3. Installare l'estensione WSL in Visual Studio Code
 Installa l'estensione ufficiale WSL in VS Code per aprire e modificare i file direttamente dentro l'ambiente Linux.
-Consulta la [Pagina ufficiale dell'estensione WSL per VS Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) oppure i [Repository ufficiale dell'estensione](https://github.com/Microsoft/vscode-remote-release).
+Consulta la [Pagina ufficiale dell'estensione WSL per VS Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) oppure il [Repository ufficiale dell'estensione](https://github.com/Microsoft/vscode-remote-release).
 
 #### 4. Creare un Classic Token su GitHub
 Genera un Personal Access Token (classic) su GitHub per autenticare `git push` e `git pull` dal terminale WSL.
@@ -202,13 +209,13 @@ Copia l'output di `realpath fast-downward.py`: è il valore da inserire in `FAST
 cd ~
 mkdir -p progetto
 cd progetto
-git clone <URL_GITHUB_PROGETTO>
-cd <CARTELLA_PROGETTO>
+git clone https://github.com/michael-dotti/llm-pddl-generator-solver
+cd llm-pddl-generator-solver
 
 mv .env.example .env
 vi .env
 ```
-> **Consiglio per incollare il `.env` in vim**: prima di incollare esegui `:set paste`, premi i per entrare in modalità inserimento, incolla il contenuto, poi esegui `:set nopaste` e salva con `:wq`.
+> **Consiglio per incollare il `.env` in vim**: prima di incollare esegui `:set paste`, premi `i` per entrare in modalità inserimento, incolla il contenuto, poi esegui `:set nopaste` e salva con `:wq`.
 
 Crea e configura l'ambiente virtuale Python e le credenziali Git:
 
@@ -222,7 +229,7 @@ git config --global user.email "tua@email.com"
 git config --global credential.helper store
 git push --dry-run
 ```
-Al primo `git push --dry-run` ti verranno chiesti username GitHub e Classic Token, che resteranno salvati tramite credential.helper store.
+Al primo `git push --dry-run` ti verranno chiesti username GitHub e Classic Token, che resteranno salvati tramite `credential.helper store`.
 
 
 #### 7. Aprire il progetto in VS Code tramite WSL ed eseguire
