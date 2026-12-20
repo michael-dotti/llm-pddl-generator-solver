@@ -44,23 +44,21 @@ Il repository è organizzato nelle seguenti cartelle principali:
 Il progetto offre due script di avvio distinti, pensati per ambienti di esecuzione differenti. L'elenco esatto dei modelli supportati è in continua evoluzione.
 
 ### 1. Esecuzione Locale (`main_domain_generator.py`, `main_problem_generator.py`, `main_pipeline_solver.py`)
-Script pensato per l'uso su PC. Presenta un menu interattivo nel terminale per la scelta del modello. Possiamo suddividere i modelli a disposizione in due tipologie:
-1) LLM caricati in locale: utilizziamo Ollama per per eseguire localmente modelli (esempi: *CodeLlama*, *CodeGemma*, *Mistral*, *Cogito*, *Ornith*, ecc.).
-2) LLM in cloud: usufruiamo dei servizi IA offerti da diversi provider, che tramite un account ti permette di generare una chiave per eseguire un loro LLM. In questo modo al tuo pc non verranno richieste risorse per eseguire LLM. Attenzione: un account gratuito ti concede un utilizzo limitato degli LLM (es: 20 richieste massime al giorno).
-Il programma ti offre la possibilità di utilizzare i seguenti provider:
-* Google Ai Studio: mette a disposizione svariati LLM di google (esempi: *gemini-3-flash-preview*,*gemini-3.5-flash*,**,ecc.).
-* OpenRouter: provider che offre modelli provenienti da diversi autori. Lo utilizziamo principalmente per gli llm di invidia che offre gratuitamente.
-* Nvidia NIM: provider ufficiale di invidia che offre i suoi llm ufficiali (per motivi ancora non chiari, un LLM di invidia eseguito tramite Nvidia NIM ha una latenza maggiore rispetto che utilizzare il provider OpenRouter)
-* Cohere: 
+Script pensati per l'uso da PC tramite menu interattivo nel terminale per la scelta del provider e del modello. I modelli disponibili si dividono in due categorie:
+
+1. **LLM in locale (Ollama):** esecuzione locale tramite wrapper nativo `UnifiedLLM` di `l2p` (es. `qwen2.5-coder:7b`, `codellama:latest`, `codegemma:latest`, `mistral-openorca:7b`, `cogito:8b`).
+2. **LLM in cloud:** accesso tramite API key senza gravare sulle risorse del PC. Nota: i piani gratuiti prevedono limiti d'uso (ad esempio tetti giornalieri di richieste o rate limit). Provider attualmente supportati:
+   - **Google AI Studio:** modelli nativi Google gestiti tramite `UnifiedLLM` (es. `gemini-3-flash-preview`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`).
+   - **OpenRouter:** aggregatore multi-autore tramite `OpenRouterLLMWrapper`, usato in particolare per modelli free/open come la famiglia Nemotron (`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3.5-super-vl:free`).
+   - **Nvidia NIM:** endpoint ufficiale Nvidia tramite `NvidiaNimLLMWrapper` (es. `mistralai/mistral-large-4-1t-a52b`, `nvidia/nemotron-3-ultra-550b-a55b`; in base ai test effettuati ha mostrato una latenza superiore rispetto a OpenRouter per motivi ancora da approfondire).
+   - **Cohere:** modelli della famiglia Command tramite `CohereLLMWrapper` (es. `command-a-03-2025`, `command-a-plus-05-2026`, `command-a-reasoning-08-2025`, `command-r7b-12-2024`).
 
 
 ### 2. Esecuzione Batch per Server/Cluster (`server_domain_generator.py`)
-Script progettato per l'esecuzione batch tramite **Slurm** su cluster HPC. Gestisce modelli di grandi dimensioni (da 27B a 70B di parametri) sfruttando **Ollama**.
-Modelli configurati per il cluster:
-* **`qwen-27b`** (`qwen3.8:27b`) - Modello agentico bilanciato per iterazioni rapide.
-* **`qwen-coder-30b`** (`qwen3-coder:30b`) - Modello MoE ultra-veloce specializzato nel codice.
-* **`ornith-35b`** (`ornith-1.5:35b`) - Modello di fascia media basato su Qwen.
-* **`llama-70b`** (`llama3.3:70b`) - Modello ad altissima capacità di ragionamento logico.
+Script pensato originariamente per l'esecuzione batch tramite **Slurm** su cluster HPC con **Ollama** e modelli di grandi dimensioni (da 27B a 70B di parametri, come `qwen3.8:27b`, `qwen3-coder:30b`, `ornith-1.5:35b` e `llama3.3:70b`).
+
+> **Stato di manutenzione:** questa modalità è **rimasta indietro** rispetto alla pipeline locale/cloud (inclusi i più recenti aggiornamenti del dominio `farm_v6`, dei predicati unari e dei flussi di generazione/risoluzione completi) e, allo stato attuale, supporta solo la generazione del `domain.pddl` per una specifica versione del dominio `farm`. L'autore non sa ancora se proseguirà con l'ulteriore sviluppo dell'implementazione su cluster. 
+
 
 Puoi visualizzare le opzioni disponibili eseguendo:
 ```bash
