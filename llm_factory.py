@@ -13,9 +13,9 @@ from config import (
 )
 
 # Importo le classi wrapper per utilizzare gli llm in cloud che normalmente non sono compatibili con l2p
-from WrapperClass.openrouter_wrapper import OpenRouterLLMWrapper
-from WrapperClass.nvidia_wrapper import NvidiaNimLLMWrapper
-from WrapperClass.cohere_wrapper import CohereLLMWrapper
+from wrapperClass.openrouter_wrapper import OpenRouterLLMWrapper
+from wrapperClass.nvidia_wrapper import NvidiaNimLLMWrapper
+from wrapperClass.cohere_wrapper import CohereLLMWrapper
 from l2p import UnifiedLLM
 
 def initialize_llm():

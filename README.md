@@ -9,10 +9,10 @@ Il repository è strutturato come un framework modulare, progettato per gestire 
 Attualmente il progetto si concentra sulla generazione robusta e validata dei domini (`main.py` funge da base per il primo modulo). L'evoluzione pianificata del framework prevede la trasformazione in una suite completa multi-script, strutturata come segue:
 
 ```text
-├── main_domain_generator.py     # SCRIPT 1: Genera solo il file domain.pddl (Stato Attuale)
-├── main_problem_generator.py    # SCRIPT 2: Genera solo il file problem.pddl (dato un dominio di riferimento)
-├── main_joint_generator.py      # SCRIPT 3: Genera congiuntamente domain.pddl e problem.pddl
-└── main_pipeline_solver.py      # SCRIPT 4: Pipeline completa (Generazione PDDL + Risoluzione)
+├── main_domain_generator.py           # SCRIPT 1: Genera solo il file domain.pddl (Stato Attuale)
+├── main_problem_generator.py          # SCRIPT 2: Genera solo il file problem.pddl (dato un dominio di riferimento)
+├── main_text_domain_generator.py      # SCRIPT 3: Genera, partendo da un file domain.pddl un testo scritto il linguaggio naturale che descrive il dominio del problema.
+└── main_pipeline_solver.py            # SCRIPT 4: Pipeline completa (Generazione PDDL + Risoluzione)
 ```
 
 ---
@@ -20,10 +20,22 @@ Attualmente il progetto si concentra sulla generazione robusta e validata dei do
 ## 📂 Struttura del Progetto
 
 Il repository è organizzato nelle seguenti cartelle principali:
-* **`domain_descriptions/`**: Contiene i file di testo (`.txt`) con le descrizioni dei domini in linguaggio naturale (es. `domain_farm_v1.txt`).
+* **`custom_template/`**: Conserva i prompt personalizzati e le regole strutturate per guidare l'LLM nella generazione di Tipi, Predicati e Azioni per il domain.pddl e degli objects, stato iniziale e goal per i problem.pddl.
+* **`custom_rules/`**: contiene delle regole aggiuntive che vengono applicate nella validaizone dei file PDDL. 
+* **`WrapperClass/`**: contiene delle classi necessarie per rendere compatibili certi provider di LLM con l2p
+
+
+* **`domain_descriptions/`**: Contiene i file di testo (`.txt`) con le descrizioni dei domini in linguaggio naturale.
+* **`problem_descriptions/`**: come il precedente, contenente però la descrizione dei problemi.
+* **`cluster/`**: contiene i file necessari per generare il domain.pddl del dominio "farm" su un Server/Cluster.
+
 * **`domains/`**: Cartella di output in cui vengono salvati automaticamente i file `domain.pddl` generati e validati.
-* **`custom_template/`**: Conserva i prompt personalizzati e le regole strutturate per guidare l'LLM nella generazione di Tipi, Predicati e Azioni.
+* **`problems/`**: Come il precedente, ma per i file `problem.pddl`.
+
+
 * **`main_domain_generator.py`**: Script principale interattivo per la generazione, validazione ed eventuale correzione autonoma del dominio PDDL.
+* **`main_problem_generator.py`**: Script principale interattivo per la generazione, validazione ed eventuale correzione autonoma di problem PDDL.
+* **`main_pipeline_solver.py`**: Script che combina `main_domain_generator.py` e `main_problem_generator.py` in un'unico script, aggiungendo l'utilizzo del planner Fast Downward per trovare la soluzione al problema. Non genera un nuovo domain.pddl e/o problem.pddl se si sceglie di utilizzare i file del problema generati precedentemente.
 
 ---
 
@@ -31,12 +43,15 @@ Il repository è organizzato nelle seguenti cartelle principali:
 
 Il progetto offre due script di avvio distinti, pensati per ambienti di esecuzione differenti. L'elenco esatto dei modelli supportati è in continua evoluzione.
 
-### 1. Esecuzione Locale (`main_domain_generator.py`)
+### 1. Esecuzione Locale (`main_domain_generator.py`, `main_problem_generator.py`, `main_pipeline_solver.py`)
 Script pensato per l'uso su PC. Presenta un menu interattivo nel terminale per la scelta del modello. Possiamo suddividere i modelli a disposizione in due tipologie:
 1) LLM caricati in locale: utilizziamo Ollama per per eseguire localmente modelli (esempi: *CodeLlama*, *CodeGemma*, *Mistral*, *Cogito*, *Ornith*, ecc.).
-2) LLM in cloud: usufruiamo dei servizi IA offerti da Google Gemini API, che tramite un account ti permette di generare una chiave
-per eseguire un loro LLM. In questo modo al tuo pc non verranno richieste risorse per eseguire LLM. Attenzione: un account gratuito ti concede un utilizzo limitato degli LLM (es: 20 richieste massime al giorno).
-Il codice mette a disposizione svariati LLM di google (esempi: *gemini-3-flash-preview*,*gemini-3.5-flash*,**,ecc.).
+2) LLM in cloud: usufruiamo dei servizi IA offerti da diversi provider, che tramite un account ti permette di generare una chiave per eseguire un loro LLM. In questo modo al tuo pc non verranno richieste risorse per eseguire LLM. Attenzione: un account gratuito ti concede un utilizzo limitato degli LLM (es: 20 richieste massime al giorno).
+Il programma ti offre la possibilità di utilizzare i seguenti provider:
+* Google Ai Studio: mette a disposizione svariati LLM di google (esempi: *gemini-3-flash-preview*,*gemini-3.5-flash*,**,ecc.).
+* OpenRouter: provider che offre modelli provenienti da diversi autori. Lo utilizziamo principalmente per gli llm di invidia che offre gratuitamente.
+* Nvidia NIM: provider ufficiale di invidia che offre i suoi llm ufficiali (per motivi ancora non chiari, un LLM di invidia eseguito tramite Nvidia NIM ha una latenza maggiore rispetto che utilizzare il provider OpenRouter)
+* Cohere: 
 
 
 ### 2. Esecuzione Batch per Server/Cluster (`server_domain_generator.py`)
