@@ -20,22 +20,22 @@ Attualmente il progetto si concentra sulla generazione robusta e validata dei do
 ## 📂 Struttura del Progetto
 
 Il repository è organizzato nelle seguenti cartelle principali:
-* **`custom_template/`**: Conserva i prompt personalizzati e le regole strutturate per guidare l'LLM nella generazione di Tipi, Predicati e Azioni per il domain.pddl e degli objects, stato iniziale e goal per i problem.pddl.
-* **`custom_rules/`**: contiene delle regole aggiuntive che vengono applicate nella validaizone dei file PDDL. 
-* **`WrapperClass/`**: contiene delle classi necessarie per rendere compatibili certi provider di LLM con l2p
+- **`custom_template/`**: conserva i prompt personalizzati e le regole strutturate per guidare l'LLM nella generazione di tipi, predicati e azioni per `domain.pddl` e di oggetti, stato iniziale e goal per `problem.pddl`.
+- **`custom_rules/`**: contiene regole aggiuntive applicate durante la validazione dei file PDDL.
+- **`wrapperClass/`**: contiene i wrapper necessari per rendere compatibili alcuni provider cloud con `l2p`.
+- **`domain_descriptions/`**: contiene i file di testo (`.txt`) con le descrizioni dei domini in linguaggio naturale.
+- **`problem_descriptions/`**: contiene i file di testo (`.txt`) con le descrizioni dei problemi.
+- **`domains/`**: cartella di output in cui vengono salvati i file `domain.pddl` generati e validati.
+- **`problems/`**: cartella di output in cui vengono salvati i file `problem.pddl` generati e validati.
+- **`solutions/`**: cartella di output in cui vengono salvati i piani generati da Fast Downward.
+- **`cluster/`**: cartella prevista per ospitare i file relativi alla generazione del dominio `farm` su cluster.
 
+Moduli di supporto e configurazione (nella root):
+- **`config.py`**, **`my_llm.yaml`**, **`llm_factory.py`**, **`pipeline_executor.py`**, **`prompt_manager.py`**, **`requirements.txt`**.
 
-* **`domain_descriptions/`**: Contiene i file di testo (`.txt`) con le descrizioni dei domini in linguaggio naturale.
-* **`problem_descriptions/`**: come il precedente, contenente però la descrizione dei problemi.
-* **`cluster/`**: contiene i file necessari per generare il domain.pddl del dominio "farm" su un Server/Cluster.
-
-* **`domains/`**: Cartella di output in cui vengono salvati automaticamente i file `domain.pddl` generati e validati.
-* **`problems/`**: Come il precedente, ma per i file `problem.pddl`.
-
-
-* **`main_domain_generator.py`**: Script principale interattivo per la generazione, validazione ed eventuale correzione autonoma del dominio PDDL.
-* **`main_problem_generator.py`**: Script principale interattivo per la generazione, validazione ed eventuale correzione autonoma di problem PDDL.
-* **`main_pipeline_solver.py`**: Script che combina `main_domain_generator.py` e `main_problem_generator.py` in un'unico script, aggiungendo l'utilizzo del planner Fast Downward per trovare la soluzione al problema. Non genera un nuovo domain.pddl e/o problem.pddl se si sceglie di utilizzare i file del problema generati precedentemente.
+- **`main_domain_generator.py`**: script interattivo per generazione, validazione ed eventuale self-correction del dominio PDDL.
+- **`main_problem_generator.py`**: script interattivo per generazione, validazione ed eventuale self-correction del problema PDDL.
+- **`main_pipeline_solver.py`**: unisce generazione/selezione di dominio e problema in un unico flusso con risoluzione tramite Fast Downward (senza rigenerare i file se scegli di riusare quelli già presenti).
 
 ---
 
@@ -70,8 +70,10 @@ python server_domain_generator.py --help
 ### 1. Prerequisiti
 * **Python 3.12+**
 * **Ollama** installato e attivo (necessario se desideri usare un LLM in locale)
-* **API Key di Google AI Studio** (necessario solo se desideri usare Gemini)
-* **Access Token di Hugging Face** (necessario **solo** se usi `server_domain_generator.py` con modelli "gated" come Gemma)
+- **API Key di Google AI Studio** (necessario solo se desideri usare Gemini)
+- **API Key dei provider cloud aggiuntivi** (necessarie solo per i rispettivi wrapper: OpenRouter, Nvidia NIM, Cohere)
+- **Fast Downward** compilato e disponibile sul sistema (necessario per `main_pipeline_solver.py`): il supporto di riferimento e più affidabile è su **Linux** (su macOS e Windows esistono istruzioni di compilazione nella documentazione ufficiale, ma con supporto meno garantito/testato rispetto a Linux). Se lavori su **Windows** e vuoi usare il solver tramite **WSL e VS Code**, trovi la guida passo-passo nella sezione **Risoluzione rapida / FAQ** in fondo a questo `README.md`.
+- **Access Token di Hugging Face** (necessario **solo** se usi `server_domain_generator.py` con modelli "gated" come Gemma)
 
 Se intendi usare un LLM tramite Ollama, devi prima scaricare il modello in locale usando:
 ```bash
@@ -108,9 +110,18 @@ Copia il file di esempio .env.example per creare il tuo file di configurazione d
 cp .env.example .env
 ```
 
-Apri il file .env e inserisci la tua chiave API se usi Gemini:
+Apri il file .env e configura le chiavi dei provider che intendi usare e il percorso dell'eseguibile di Fast Downward:
 ```env
+# Google AI Studio (Gemini)
 LLM_GEMINI_KEY="la_tua_chiave_api_qui"
+
+# Provider cloud aggiuntivi
+OPENROUTER_API_KEY="la_tua_chiave_openrouter_qui"
+NVIDIA_API_KEY="la_tua_chiave_nvidia_nim_qui"
+COHERE_API_KEY="la_tua_chiave_cohere_qui"
+
+# Percorso all'eseguibile di Fast Downward (richiesto da main_pipeline_solver.py)
+FAST_DOWNWARD_PATH="/percorso/a/fast-downward/fast-downward.py"
 ```
 
 ## 💻 Guida all'Uso
